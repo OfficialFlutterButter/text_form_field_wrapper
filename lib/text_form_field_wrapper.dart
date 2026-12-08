@@ -4,6 +4,10 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
+// The legacy library is imported only to read a legacy Theme. See
+// _AmbientTheme.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy;
 import 'package:material_ui/material_ui.dart';
 
 /// Where a [TextFormFieldWrapper] sits relative to the wrappers beside it.
@@ -507,8 +511,7 @@ class _TextFormFieldWrapperState extends State<TextFormFieldWrapper> {
     required Widget field,
     required FormFieldState<String>? state,
   }) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
+    final _AmbientTheme ambient = _AmbientTheme.of(context);
     final TextFormFieldWrapperTheme? extension = TextFormFieldWrapperTheme.of(
       context,
     );
@@ -537,27 +540,27 @@ class _TextFormFieldWrapperState extends State<TextFormFieldWrapper> {
       extension?.shadowSize,
     );
 
-    final Color fillColor = _fillColor(theme, extension, enabled: _enabled);
-    final Color scaffold = theme.scaffoldBackgroundColor;
+    final Color fillColor = _fillColor(ambient, extension, enabled: _enabled);
+    final Color scaffold = ambient.scaffoldBackgroundColor;
     final List<Color> backgrounds = <Color>[fillColor, scaffold];
     final Color shadowColor =
-        widget.shadowColor ?? extension?.shadowColor ?? scheme.shadow;
+        widget.shadowColor ?? extension?.shadowColor ?? ambient.shadow;
     final Color unfocused = _color(
       explicit: widget.borderColor,
       themed: extension?.borderColor,
-      fallback: scheme.outline,
-      strengthen: scheme.onSurface,
+      fallback: ambient.outline,
+      strengthen: ambient.onSurface,
       backgrounds: backgrounds,
     );
     final Color focused = _color(
       explicit: widget.borderFocusedColor,
       themed: extension?.borderFocusedColor,
-      fallback: scheme.primary,
-      strengthen: scheme.onSurface,
+      fallback: ambient.primary,
+      strengthen: ambient.onSurface,
       backgrounds: backgrounds,
     );
     final Color error =
-        widget.errorBorderColor ?? extension?.errorBorderColor ?? scheme.error;
+        widget.errorBorderColor ?? extension?.errorBorderColor ?? ambient.error;
     final Color borderPaint = showError
         ? error
         : (_hasFocus ? focused : unfocused);
@@ -623,11 +626,6 @@ class _TextFormFieldWrapperState extends State<TextFormFieldWrapper> {
       return box;
     }
 
-    final TextStyle errorStyle =
-        theme.inputDecorationTheme.errorStyle ??
-        theme.textTheme.bodySmall?.copyWith(color: scheme.error) ??
-        TextStyle(color: scheme.error);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -640,7 +638,7 @@ class _TextFormFieldWrapperState extends State<TextFormFieldWrapper> {
           ).resolve(direction),
           child: Semantics(
             liveRegion: true,
-            child: Text(message, style: errorStyle),
+            child: Text(message, style: ambient.errorStyle),
           ),
         ),
       ],
@@ -648,7 +646,7 @@ class _TextFormFieldWrapperState extends State<TextFormFieldWrapper> {
   }
 
   Color _fillColor(
-    ThemeData theme,
+    _AmbientTheme ambient,
     TextFormFieldWrapperTheme? extension, {
     required bool enabled,
   }) {
@@ -664,16 +662,97 @@ class _TextFormFieldWrapperState extends State<TextFormFieldWrapper> {
     if (!enabled && extension?.disabledFillColor != null) {
       return extension!.disabledFillColor!;
     }
-    final ColorScheme scheme = theme.colorScheme;
     if (enabled) {
-      return theme.inputDecorationTheme.fillColor ??
-          scheme.surfaceContainerHighest;
+      return ambient.inputFillColor ?? ambient.surfaceContainerHighest;
     }
     return Color.alphaBlend(
-      scheme.onSurface.withValues(alpha: 0.04),
-      scheme.surface,
+      ambient.onSurface.withValues(alpha: 0.04),
+      ambient.surface,
     );
   }
+}
+
+/// The theme values the wrapper reads, taken from one of two `Theme`s.
+///
+/// An app can build its `MaterialApp` from `package:material_ui` or from the
+/// deprecated `package:flutter/material.dart`. The two libraries have separate
+/// `Theme` widgets and separate `ThemeData` types, so a lookup through one
+/// never sees the other. The wrapper uses the `material_ui` theme when one is
+/// above it. Otherwise it uses a legacy theme when one is above it. With
+/// neither, it uses the `material_ui` default.
+class _AmbientTheme {
+  const _AmbientTheme({
+    required this.shadow,
+    required this.outline,
+    required this.onSurface,
+    required this.primary,
+    required this.error,
+    required this.surface,
+    required this.surfaceContainerHighest,
+    required this.scaffoldBackgroundColor,
+    required this.inputFillColor,
+    required this.errorStyle,
+  });
+
+  factory _AmbientTheme.of(BuildContext context) {
+    final bool hasModern =
+        context.findAncestorWidgetOfExactType<Theme>() != null;
+    final bool hasLegacy =
+        context.findAncestorWidgetOfExactType<legacy.Theme>() != null;
+    if (!hasModern && hasLegacy) {
+      return _AmbientTheme._fromLegacy(legacy.Theme.of(context));
+    }
+    return _AmbientTheme._fromModern(Theme.of(context));
+  }
+
+  factory _AmbientTheme._fromModern(ThemeData theme) {
+    final ColorScheme scheme = theme.colorScheme;
+    return _AmbientTheme(
+      shadow: scheme.shadow,
+      outline: scheme.outline,
+      onSurface: scheme.onSurface,
+      primary: scheme.primary,
+      error: scheme.error,
+      surface: scheme.surface,
+      surfaceContainerHighest: scheme.surfaceContainerHighest,
+      scaffoldBackgroundColor: theme.scaffoldBackgroundColor,
+      inputFillColor: theme.inputDecorationTheme.fillColor,
+      errorStyle:
+          theme.inputDecorationTheme.errorStyle ??
+          theme.textTheme.bodySmall?.copyWith(color: scheme.error) ??
+          TextStyle(color: scheme.error),
+    );
+  }
+
+  factory _AmbientTheme._fromLegacy(legacy.ThemeData theme) {
+    final legacy.ColorScheme scheme = theme.colorScheme;
+    return _AmbientTheme(
+      shadow: scheme.shadow,
+      outline: scheme.outline,
+      onSurface: scheme.onSurface,
+      primary: scheme.primary,
+      error: scheme.error,
+      surface: scheme.surface,
+      surfaceContainerHighest: scheme.surfaceContainerHighest,
+      scaffoldBackgroundColor: theme.scaffoldBackgroundColor,
+      inputFillColor: theme.inputDecorationTheme.fillColor,
+      errorStyle:
+          theme.inputDecorationTheme.errorStyle ??
+          theme.textTheme.bodySmall?.copyWith(color: scheme.error) ??
+          TextStyle(color: scheme.error),
+    );
+  }
+
+  final Color shadow;
+  final Color outline;
+  final Color onSurface;
+  final Color primary;
+  final Color error;
+  final Color surface;
+  final Color surfaceContainerHighest;
+  final Color scaffoldBackgroundColor;
+  final Color? inputFillColor;
+  final TextStyle errorStyle;
 }
 
 double _metric(double value, double fallback, double? themed) {

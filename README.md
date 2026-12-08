@@ -87,6 +87,13 @@ Fill, border, and shadow come from the surrounding `Theme`. Borders meet a 3:1
 contrast against the fill and the scaffold. Pass `fillColor`,
 `borderColor`, or a `TextFormFieldWrapperTheme` to override them.
 
+The wrapper reads the `Theme` from `package:material_ui` when one is above it.
+Otherwise it reads the `Theme` from the deprecated `package:flutter/material.dart`,
+so apps that have not moved their `MaterialApp` to `material_ui` keep their
+dark and seeded colors. `TextFormFieldWrapperTheme` works only in a
+`material_ui` `ThemeData`. In an app built on the legacy library, pass colors
+on the widget.
+
 `left` and `right` positions follow the writing direction, so a leading cell
 keeps its rounded corner on the outer edge in right-to-left layouts.
 
