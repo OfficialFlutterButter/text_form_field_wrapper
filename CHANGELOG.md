@@ -1,4 +1,4 @@
-## 2.0.1 - December 7, 2026
+## 2.0.1 - December 8, 2026
 
 ### Fixes
 - Default colors now follow the `package:flutter/material.dart` `Theme` when no `package:material_ui` `Theme` is above the wrapper. 2.0.0 ignored it, so apps built on a legacy `MaterialApp` got the `material_ui` light fallback: light fields in a dark app and no tint from a seeded theme. Dark, seeded, and Material 2 themes give the same colors as 1.1.0, with the same 3:1 border contrast (#17).
