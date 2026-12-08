@@ -1,0 +1,29 @@
+---
+description: Public GitHub repo — remote, commit author, and credential safety
+alwaysApply: true
+---
+
+# Public GitHub repository
+
+This is my **public** GitHub repository.
+
+## Git remote
+
+- The `origin` (or primary push) remote **must** use the public SSH host alias form: `git@github-public:...` (not generic `git@github.com:...` unless that is explicitly the same alias in your SSH config).
+
+## Commit author
+
+- **Name:** `OfficialFlutterButter`
+- **Email:** `FlutterButterDev@gmail.com`
+
+Configure for this repo when committing here, e.g.:
+
+```bash
+git config user.name "OfficialFlutterButter"
+git config user.email "FlutterButterDev@gmail.com"
+```
+
+## Credentials
+
+- **Never** push using private / work-only credentials, SSH keys, or remotes meant for private repositories.
+- Do not embed or commit tokens, `.netrc`, or other secrets for private remotes.

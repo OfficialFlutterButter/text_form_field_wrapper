@@ -29,6 +29,8 @@ Do not publish `master` as 2.0.0 before that rebase.
    pana .
    ```
 
+   Read the dry-run file list before publishing. `.pubignore` replaces `.gitignore` for publish, so confirm the root gitignore rules are still copied there and that dev-only paths (`.cursor/`, `.github/`, `CONTRIBUTING.md`) are excluded.
+
 3. Tag the commit `vX.Y.Z` (for example `v1.0.1`) and push the branch and the tag.
 4. Publish from this repository, which is the pub.dev source of truth:
 
