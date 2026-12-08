@@ -1,6 +1,6 @@
 ## 2.0.0 - November 20, 2026
 
-Rebased on 1.1.0. Do not publish until 1.1.0 is on pub.dev. See CONTRIBUTING.md.
+Rebased on 1.1.0.
 
 ### Breaking changes
 - Require Dart `^3.13.0` and Flutter `>=3.47.0`.

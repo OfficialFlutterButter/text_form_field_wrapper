@@ -129,4 +129,4 @@ TextFormFieldWrapper(
 
 Report bugs and open pull requests on
 [GitHub](https://github.com/OfficialFlutterButter/text_form_field_wrapper/issues).
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how releases are published.
+See [CONTRIBUTING.md](https://github.com/OfficialFlutterButter/text_form_field_wrapper/blob/v2.0.0/CONTRIBUTING.md) for how releases are published.
