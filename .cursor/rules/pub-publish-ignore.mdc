@@ -1,0 +1,22 @@
+---
+description: Check .pubignore before calling a pub.dev release ready
+alwaysApply: true
+---
+
+# Pub publish ignore
+
+Do not say this package is ready to publish or deploy until `.pubignore` matches what should ship.
+
+`.pubignore` in the package root **replaces** `.gitignore` for `dart pub publish`. Hidden files (names starting with `.`) are already omitted. Files that stay in git but must not ship still need an explicit `.pubignore` entry, for example `.cursor/` and `.github/`.
+
+Before a release sign-off:
+
+1. Diff `.pubignore` against `.gitignore`. Root gitignore rules must still be present, plus publish-only exclusions.
+2. Run `dart pub publish --dry-run` and read the file list.
+3. If a dev-only path would be uploaded (editor rules, CI, agent config, internal docs such as `CONTRIBUTING.md`), add it to `.pubignore` and dry-run again.
+
+```bash
+dart pub publish --dry-run
+```
+
+Ready means the dry-run list contains only files package users need (`lib/`, `README.md`, `CHANGELOG.md`, `LICENSE`, `pubspec.yaml`, tests, and the example). It does not mean the version bump alone is done.
